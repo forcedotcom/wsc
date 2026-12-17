@@ -2,14 +2,22 @@ load("@rules_java//java:defs.bzl", "java_import")
 
 package(default_visibility = ["//visibility:public"])
 
+# Use one Maven build for all three artifacts, preferring the release when both exist.
+_RELEASE = "target/force-wsc-69.0.0"
+
+_JAR_BASE = _RELEASE if glob(
+    [_RELEASE + ".jar"],
+    allow_empty = True,
+) else _RELEASE + "-SNAPSHOT"
+
 java_import(
     name = "com_force_api_force_wsc",
     jars = glob(
-        ["target/force-wsc-68.0.0-SNAPSHOT.jar"],
+        [_JAR_BASE + ".jar"],
         allow_empty = False,
     ),
     srcjar = glob(
-        ["target/force-wsc-68.0.0-SNAPSHOT-sources.jar"],
+        [_JAR_BASE + "-sources.jar"],
         allow_empty = False,
     )[0],
 )
@@ -17,7 +25,7 @@ java_import(
 java_import(
     name = "com_force_api_force_wsc_uber",
     jars = glob(
-        ["target/force-wsc-68.0.0-SNAPSHOT-uber.jar"],
+        [_JAR_BASE + "-uber.jar"],
         allow_empty = False,
     ),
 )
